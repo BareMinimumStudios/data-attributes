@@ -32,14 +32,12 @@ object AttributesResourceHandler {
     }
 
     private fun filterRegisteredEntries(cache: Cache): Cache {
-        val overrides = LinkedHashMap(
-            cache.overrides.entries.filterKeys { BuiltInRegistries.ATTRIBUTE.containsKey(it) }
-        )
+        val overrides = registeredAttributes(cache.overrides.entries)
 
         val functions = LinkedHashMap<ResourceLocation, LinkedHashMap<ResourceLocation, AttributeFunction>>()
         for ((parent, children) in cache.functions.entries) {
             if (!BuiltInRegistries.ATTRIBUTE.containsKey(parent)) continue
-            functions[parent] = LinkedHashMap(children.filterKeys { BuiltInRegistries.ATTRIBUTE.containsKey(it) })
+            functions[parent] = registeredAttributes(children)
         }
 
         val types = LinkedHashMap<ResourceLocation, LinkedHashMap<ResourceLocation, EntityTypeEntry>>()
@@ -47,10 +45,18 @@ object AttributesResourceHandler {
             val isExplicitType = BuiltInRegistries.ENTITY_TYPE.containsKey(entityType)
             val isImplicitGroup = AttributeConfigManager.ENTITY_TYPE_INSTANCES.containsKey(entityType)
             if (!isExplicitType && !isImplicitGroup) continue
-            types[entityType] = LinkedHashMap(attributes.filterKeys { BuiltInRegistries.ATTRIBUTE.containsKey(it) })
+            types[entityType] = registeredAttributes(attributes)
         }
 
         return Cache(Cache.Overrides(overrides), Cache.Functions(functions), Cache.EntityTypes(types))
+    }
+
+    private fun <T> registeredAttributes(entries: Map<ResourceLocation, T>): LinkedHashMap<ResourceLocation, T> {
+        val filtered = LinkedHashMap<ResourceLocation, T>()
+        for ((id, value) in entries) {
+            if (BuiltInRegistries.ATTRIBUTE.containsKey(id)) filtered[id] = value
+        }
+        return filtered
     }
 
     private fun readOverrides(manager: ResourceManager, cache: Cache) {

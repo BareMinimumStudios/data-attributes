@@ -27,11 +27,7 @@ jobs:
         id: meta
         shell: bash
         run: |
-          version=$(sed -n 's/^version = "\([^"]*\)".*/\1/p' build.gradle.kts)
-          if [ -z "$version" ]; then
-            echo "Could not read version from build.gradle.kts" >&2
-            exit 1
-          fi
+          version=$(python3 .github/scripts/release_notes.py --output RELEASE-NOTES.md)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Build both loaders
@@ -49,8 +45,6 @@ jobs:
               matches = list(Path('build/libs').glob(f'*-{loader}.jar'))
               if len(matches) != 1:
                   raise SystemExit(f'Expected one release JAR for {loader}; found {matches}')
-          if not Path('CHANGELOG.md').is_file():
-              raise SystemExit('CHANGELOG.md is missing')
           PY
 
       - name: Save release files
@@ -61,7 +55,7 @@ jobs:
           path: |
             build/libs/*-fabric.jar
             build/libs/*-neoforge.jar
-            CHANGELOG.md
+            RELEASE-NOTES.md
 
   github-release:
     needs: build
@@ -82,7 +76,7 @@ jobs:
           name: Data Attributes ${{ needs.build.outputs.version }} — Minecraft 1.21.1
           version: ${{ needs.build.outputs.version }}
           version-type: release
-          changelog-file: CHANGELOG.md
+          changelog-file: RELEASE-NOTES.md
           files: |
             build/libs/*-fabric.jar
             build/libs/*-neoforge.jar
@@ -119,7 +113,7 @@ jobs:
           name: ${{ needs.build.outputs.version }}+1.21.1-${{ matrix.loader }}
           version: ${{ needs.build.outputs.version }}+1.21.1-${{ matrix.loader }}
           version-type: release
-          changelog-file: CHANGELOG.md
+          changelog-file: RELEASE-NOTES.md
           dependencies: ${{ matrix.dependencies }}
           game-versions: 1.21.1
           loaders: ${{ matrix.loader }}

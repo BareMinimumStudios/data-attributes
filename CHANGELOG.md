@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-11-27
+
+### Changed
+
+- Datapack reloads filter registered attribute entries in one pass, avoiding intermediate maps while preserving pack priority.
+- Entity configuration reloads look up configured IDs directly instead of scanning the entire entity registry.
+- Release automation validates the changelog and publishes only the notes for the version being released.
+
 ## [3.0.0] - 2026-10-07
 
 Minecraft 1.21.1 rewrite for Fabric and NeoForge.
@@ -60,5 +68,6 @@ Minecraft 1.21.1 rewrite for Fabric and NeoForge.
 - Implicit entity-category definitions crashing when no vanilla supplier exists.
 - Stale attribute override state remaining after an override is removed.
 
-[Unreleased]: https://github.com/BareMinimumStudios/data-attributes/compare/3.0.0...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/data-attributes/compare/3.0.1...HEAD
+[3.0.1]: https://github.com/BareMinimumStudios/data-attributes/compare/3.0.0...3.0.1
 [3.0.0]: https://github.com/BareMinimumStudios/data-attributes/releases/tag/3.0.0

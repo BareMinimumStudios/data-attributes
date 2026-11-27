@@ -21,7 +21,7 @@
 
 # Data Attributes
 
-Data Attributes lets pack makers, server admins, and mod developers customize Minecraft's entity attributes through datapacks and server configuration. These features are available in the **3.0.0 release for Minecraft 1.21.1** on Fabric and NeoForge.
+Data Attributes lets pack makers, server admins, and mod developers customize Minecraft's entity attributes through datapacks and server configuration. These features are available in the **3.0.1 release for Minecraft 1.21.1** on Fabric and NeoForge.
 
 Bare Minimum Studios maintains this continuation of the original [Data Attributes](https://modrinth.com/mod/data-attributes) by CleverNucleus.
 
