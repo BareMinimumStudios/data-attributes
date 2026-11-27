@@ -8,9 +8,10 @@ import net.bms.data_attributes.api.attribute.StackingFormula;
 import net.bms.data_attributes.config.models.AttributeOverride;
 import net.bms.data_attributes.config.functions.AttributeFunction;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 
 /**
- * Extends the {@link net.minecraft.world.entity.ai.attributes.Attribute} class
+ * Extends the {@link Attribute} class
  * to implement child-parent relationships with other attributes,
  * allow overrides, and sum calculations of the attribute.
  */

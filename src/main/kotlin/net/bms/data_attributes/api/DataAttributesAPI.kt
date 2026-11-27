@@ -10,15 +10,16 @@ import net.minecraft.world.entity.ai.attributes.Attribute
 import net.minecraft.world.level.Level
 import java.util.*
 import java.util.function.Supplier
+import net.bms.data_attributes.api.attribute.AttributeSupplier
 
 /**
  * The front-facing API for **DataAttributes**
  * that contains functions for fetching the current value of an attribute via
- * the direct [Attribute] or the means of an [net.bms.data_attributes.api.attribute.AttributeSupplier] (or equivalent),
+ * the direct [Attribute] or the means of an [AttributeSupplier] (or equivalent),
  * and contains manager fields and functions.
  * */
 object DataAttributesAPI {
-    /** The [net.bms.data_attributes.config.impl.AttributeConfigManager] that is managed on the client. */
+    /** The [AttributeConfigManager] that is managed on the client. */
     @JvmStatic
     val clientManager: AttributeConfigManager = DataAttributesClient.MANAGER
 

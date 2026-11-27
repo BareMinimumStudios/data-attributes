@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeMap
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes
 import org.jetbrains.annotations.ApiStatus
+import net.minecraft.world.entity.ai.attributes.Attribute
 
 typealias ImplicitEntityData = Map<Int, Tuple<EntityTypeData>>
 typealias ExplicitEntityData = Map<EntityType<out LivingEntity>, EntityTypeData>
@@ -21,7 +22,7 @@ typealias ExplicitEntityData = Map<EntityType<out LivingEntity>, EntityTypeData>
  * Builds live [AttributeMap]s from vanilla suppliers plus Data Attributes entity-base overlays.
  *
  * Attribute definition overrides (minimum/maximum bounds, stacking, formatting, functions) are
- * deliberately absent from this class. They modify the registered [net.minecraft.world.entity.ai.attributes.Attribute]
+ * deliberately absent from this class. They modify the registered [Attribute]
  * definition itself and must never be interpreted as an entity's base value.
  *
  * Base-value precedence is:
@@ -66,10 +67,6 @@ class AttributeMapHandler(
         entries: Map<ResourceLocation, EntityTypeData>,
         instances: Map<ResourceLocation, Tuple<Int>> = ENTITY_TYPE_INSTANCES
     ) {
-        val validEntityTypes = BuiltInRegistries.ENTITY_TYPE.keySet()
-            .filter { DefaultAttributes.hasSupplier(BuiltInRegistries.ENTITY_TYPE[it]) }
-            .toSet()
-
         val implicits = LinkedHashMap<Int, Tuple<EntityTypeData>>()
         val explicits = LinkedHashMap<EntityType<out LivingEntity>, EntityTypeData>()
 
@@ -82,9 +79,10 @@ class AttributeMapHandler(
         }
 
         entries.forEach { (identifier, data) ->
-            if (identifier in instances || identifier !in validEntityTypes) return@forEach
-            val entityType = BuiltInRegistries.ENTITY_TYPE[identifier] as EntityType<out LivingEntity>
-            explicits[entityType] = data
+            if (identifier in instances || !BuiltInRegistries.ENTITY_TYPE.containsKey(identifier)) return@forEach
+            val entityType = BuiltInRegistries.ENTITY_TYPE[identifier] ?: return@forEach
+            if (!DefaultAttributes.hasSupplier(entityType)) return@forEach
+            explicits[entityType as EntityType<out LivingEntity>] = data
         }
 
         implicitData = implicits

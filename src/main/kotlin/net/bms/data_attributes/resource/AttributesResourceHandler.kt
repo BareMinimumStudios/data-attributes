@@ -10,6 +10,8 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.packs.resources.Resource
 import net.minecraft.server.packs.resources.ResourceManager
+import net.bms.data_attributes.config.entities.EntityTypeEntry
+import net.bms.data_attributes.config.functions.AttributeFunction
 
 @OptIn(ExperimentalSerializationApi::class)
 object AttributesResourceHandler {
@@ -34,13 +36,13 @@ object AttributesResourceHandler {
             cache.overrides.entries.filterKeys { BuiltInRegistries.ATTRIBUTE.containsKey(it) }
         )
 
-        val functions = LinkedHashMap<ResourceLocation, LinkedHashMap<ResourceLocation, net.bms.data_attributes.config.functions.AttributeFunction>>()
+        val functions = LinkedHashMap<ResourceLocation, LinkedHashMap<ResourceLocation, AttributeFunction>>()
         for ((parent, children) in cache.functions.entries) {
             if (!BuiltInRegistries.ATTRIBUTE.containsKey(parent)) continue
             functions[parent] = LinkedHashMap(children.filterKeys { BuiltInRegistries.ATTRIBUTE.containsKey(it) })
         }
 
-        val types = LinkedHashMap<ResourceLocation, LinkedHashMap<ResourceLocation, net.bms.data_attributes.config.entities.EntityTypeEntry>>()
+        val types = LinkedHashMap<ResourceLocation, LinkedHashMap<ResourceLocation, EntityTypeEntry>>()
         for ((entityType, attributes) in cache.types.entries) {
             val isExplicitType = BuiltInRegistries.ENTITY_TYPE.containsKey(entityType)
             val isImplicitGroup = AttributeConfigManager.ENTITY_TYPE_INSTANCES.containsKey(entityType)
