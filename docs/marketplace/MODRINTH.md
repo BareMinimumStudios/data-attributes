@@ -2,72 +2,30 @@
 
 # Data Attributes
 
-**A data-driven entity attribute framework for Minecraft 1.21.1 on Fabric and NeoForge.**
+Data Attributes lets pack makers, server admins, and mod developers customize Minecraft's entity attributes through datapacks and server configuration. These features are available in the **3.0.0 release for Minecraft 1.21.1** on Fabric and NeoForge.
 
-Data Attributes makes Minecraft's attribute system much easier to shape without hard-coding every change into another mod. Server owners and pack makers can change attribute bounds and stacking behavior, derive one attribute from another, and assign base values to individual entity types or broader entity groups.
+Bare Minimum Studios maintains this continuation of the original [Data Attributes](https://modrinth.com/mod/data-attributes) by CleverNucleus.
 
-It does not add a progression system or a collection of new content by itself. Think of it as the attribute layer that datapacks, servers, and other mods can build on.
+## What you can customize
 
-This project continues the original [Data Attributes](https://modrinth.com/mod/data-attributes) by CleverNucleus and is maintained by Bare Minimum Studios. It is listed as **Data Attributes** on Modrinth and **Data Attributes: DC** on CurseForge.
+- **Attribute rules** set minimums and maximums, choose flat or diminishing stacking, and control value formatting. Raising the maximum for `minecraft:generic.max_health` gives other changes room to take effect. To change how much health an entity starts with, set its base value.
+- **Attribute functions** let a source attribute add to or multiply a derived attribute using a coefficient. Use them to connect stats without writing a separate mod.
+- **Entity base values** apply to specific entity IDs or groups such as mobs and animals. More specific groups override broader ones, and an explicit entity entry takes precedence. An entry changes only the attributes it lists.
 
-## Three separate layers
+## Configure and reload
 
-### Attribute Definition Overrides
+Vanilla supplies the starting values. Datapacks layer on top in normal pack priority, and server configuration takes precedence over the datapack baseline. The in-game Fzzy Config screen offers entity ID suggestions and a read-only **Datapack Baseline Preview**. A disabled server override can suppress a matching datapack definition override.
 
-Definition overrides change the rules of an attribute: its allowed minimum/maximum, stacking formula, diminishing smoothness, and display format.
+Accepted in-game changes apply live. Loaded entities pick up configured base changes on their next tick when those values still come from their supplier. Deliberate changes, such as `/attribute … base set`, are preserved. Use `/reload` for datapack JSON changes. Direct edits to the server's JSON5 config file are outside that reload.
 
-**They do not set entity values.** If you raise `minecraft:generic.max_health`'s maximum to `2048`, you have raised the ceiling to 2048; you have not given every entity 2048 health.
+## Install
 
-### Attribute Functions
+Choose the file for your loader and install its dependencies:
 
-Functions connect a parent/source attribute to a child/derived attribute. The parent's current value can add to or multiply the child using a configurable coefficient, which makes follow-on stats possible without baking them into every mod.
+- **Fabric:** Fabric API, Fabric Language Kotlin, and Fzzy Config.
+- **NeoForge:** Kotlin for Forge (NeoForge) and Fzzy Config.
 
-### Entity Base Attributes
-
-Entity entries are what actually assign raw base values. You can target a concrete entity such as `minecraft:player`, or use Data Attributes' broader entity groups and then layer specific entries on top.
-
-For example, `minecraft:player -> minecraft:generic.max_health = 2` gives players a max-health base of 2.
-
-## Datapacks + server config
-
-Data Attributes resolves its settings in this order:
-
-```text
-Vanilla defaults → datapacks → server configuration
-```
-
-The server configuration uses **Fzzy Config** and includes a Datapack Baseline Preview, so administrators can see what datapacks are supplying before they override it.
-
-Datapacks use these paths:
-
-```text
-data/<namespace>/data_attributes/overrides/*.json
-data/<namespace>/data_attributes/functions/*.json
-data/<namespace>/data_attributes/entity_types/*.json
-```
-
-## Live editing
-
-Changes accepted through the in-game Fzzy Config screen apply live. Existing loaded living entities adopt supplier-owned base changes on their next tick.
-
-Datapack JSON changes use vanilla `/reload`. Manually changing Fzzy's JSON5 file on disk is separate; `/reload` only reloads datapack/resources and does not reread arbitrary Fzzy config files.
-
-## Requirements
-
-**Fabric 1.21.1**
-
-- Fabric API
-- Fabric Language Kotlin
-- Fzzy Config
-
-**NeoForge 1.21.1**
-
-- Kotlin for Forge (NeoForge)
-- Fzzy Config
-
-OWO Lib/OOLib, OWO Sentinel, and Endec are **not** required by the current source.
-
-> **Compatibility note:** Data Attributes is not intended to be used with AttributeFix. Both modify the same attribute bounds/capabilities layer and can conflict.
+Both builds target **Minecraft 1.21.1** and use **Java 21**. AttributeFix can conflict because it also changes attribute bounds.
 
 ## Links
 
