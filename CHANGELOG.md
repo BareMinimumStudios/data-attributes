@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Updated the project license to BML v1.1 and included the license text in both loader JARs.
+
 ## [3.0.1] - 2026-11-27
 
 ### Changed

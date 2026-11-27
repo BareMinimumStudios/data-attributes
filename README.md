@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/BareMinimumStudios/data-attributes/blob/HEAD/LICENSE"><img alt="BML 1.0 License" src="https://img.shields.io/badge/LICENSE-BML%201.0-FFFFFF?style=for-the-badge&labelColor=1A1A1A" /></a>
+  <a href="https://github.com/BareMinimumStudios/data-attributes/blob/HEAD/LICENSE"><img alt="BML 1.1 License" src="https://img.shields.io/badge/LICENSE-BML%201.1-FFFFFF?style=for-the-badge&labelColor=1A1A1A" /></a>
   <a href="https://github.com/BareMinimumStudios/data-attributes/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/BareMinimumStudios/data-attributes?style=for-the-badge&logo=github&labelColor=1A1A1A&color=FFFFFF" /></a>
   <a href="https://github.com/BareMinimumStudios/data-attributes/forks"><img alt="GitHub forks" src="https://img.shields.io/github/forks/BareMinimumStudios/data-attributes?style=for-the-badge&logo=github&labelColor=1A1A1A&color=FFFFFF" /></a>
   <a href="https://github.com/BareMinimumStudios/data-attributes/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/BareMinimumStudios/data-attributes?style=for-the-badge&logo=github&label=ISSUES&labelColor=1A1A1A&color=FFFFFF" /></a>
@@ -100,4 +100,4 @@ Use code **`bareminimum`** to get **25% off your first month**!
 
 ## License
 
-The current Bare Minimum Studios source is licensed under the **Bare Minimum License (BML) v1.0**. See [LICENSE](LICENSE) for the full terms.
+The current Bare Minimum Studios source is licensed under the **Bare Minimum License (BML) v1.1**. See [LICENSE](LICENSE) for the full terms.

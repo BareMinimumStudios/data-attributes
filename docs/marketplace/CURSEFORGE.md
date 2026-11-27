@@ -45,4 +45,4 @@ Use code **`bareminimum`** to get **25% off your first month**!
 
 ## License
 
-Current Bare Minimum Studios releases use the **Bare Minimum License (BML) v1.0**. See the [license](https://github.com/BareMinimumStudios/data-attributes/blob/HEAD/LICENSE) for the full terms.
+Current Bare Minimum Studios releases use the **Bare Minimum License (BML) v1.1**. See the [license](https://github.com/BareMinimumStudios/data-attributes/blob/HEAD/LICENSE) for the full terms.

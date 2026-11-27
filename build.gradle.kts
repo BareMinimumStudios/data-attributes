@@ -33,7 +33,7 @@ cloche {
         modId = "data_attributes"
         name = "Data Attributes"
         description = "A data-driven entity attribute framework with datapack and server configuration support."
-        license = "BML-1.0"
+        license = "BML-1.1"
         icon = "assets/data_attributes/icon.png"
 
         author {
@@ -146,4 +146,8 @@ kotlin {
 
 dependencies {
     testImplementation(kotlin("test"))
+}
+
+tasks.withType<ProcessResources>().configureEach {
+    from("LICENSE")
 }
