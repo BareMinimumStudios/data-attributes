@@ -1,10 +1,21 @@
-![Data Attributes Banner](https://raw.githubusercontent.com/BareMinimumStudios/data-attributes/HEAD/docs/assets/data-attributes-banner.png)
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/data-attributes/HEAD/docs/assets/data-attributes-banner.png" alt="Data Attributes banner" width="1080">
+</p>
+
+<p align="center" style="text-align: center;">
+<a href="https://modrinth.com/mod/dataattributes"><img src="https://img.shields.io/badge/Modrinth-133329?logo=modrinth&amp;logoColor=8CFFCF&amp;style=for-the-badge" alt="Modrinth" height="28"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/dataattributes"><img src="https://img.shields.io/badge/CurseForge-39232B?logo=curseforge&amp;logoColor=FFA880&amp;style=for-the-badge" alt="CurseForge" height="28"></a>
+<a href="https://github.com/BareMinimumStudios/data-attributes"><img src="https://img.shields.io/badge/Source-242B49?logo=github&amp;logoColor=EAF0FF&amp;style=for-the-badge" alt="GitHub source" height="28"></a>
+<a href="https://github.com/BareMinimumStudios/data-attributes/issues"><img src="https://img.shields.io/github/issues/BareMinimumStudios/data-attributes?style=for-the-badge&amp;labelColor=242B49&amp;color=364775" alt="Report an issue" height="28"></a>
+<a href="https://github.com/BareMinimumStudios/data-attributes/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/data-attributes?style=for-the-badge&amp;labelColor=242B49&amp;color=364775" alt="Forks" height="28"></a>
+<a href="https://github.com/BareMinimumStudios/data-attributes/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/data-attributes?style=for-the-badge&amp;labelColor=242B49&amp;color=364775" alt="Stars" height="28"></a>
+</p>
+
+<p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 · Fabric + NeoForge · Java 21</strong></p>
 
 # Data Attributes
 
-Data Attributes lets pack makers, server admins, and mod developers customize Minecraft's entity attributes through datapacks and server configuration. These features are available in the **3.0.1 release for Minecraft 1.21.1** on Fabric and NeoForge.
-
-Bare Minimum Studios maintains this continuation of the original [Data Attributes](https://modrinth.com/mod/data-attributes) by CleverNucleus.
+Set a health ceiling for your pack, give a particular mob a custom starting value, or make one stat scale with another. Data Attributes brings those rules into datapacks and the in-game server config.
 
 ## What you can customize
 
@@ -27,22 +38,12 @@ Choose the file for your loader and install its dependencies:
 
 Both builds target **Minecraft 1.21.1** and use **Java 21**. AttributeFix can conflict because it also changes attribute bounds.
 
-## Links
+See the [configuration reference](https://github.com/BareMinimumStudios/data-attributes/blob/HEAD/CONFIGURATION.md) for fields and examples, or browse the [documentation](https://bareminimumstudios.github.io/Bare-Minimum-Docs/data-attributes/home/).
 
-- [Source](https://github.com/BareMinimumStudios/data-attributes)
-- [Issues](https://github.com/BareMinimumStudios/data-attributes/issues)
-- [Configuration reference](https://github.com/BareMinimumStudios/data-attributes/blob/HEAD/CONFIGURATION.md)
-- [Documentation](https://bareminimumstudios.github.io/Bare-Minimum-Docs/data-attributes/home/)
-- [Modrinth](https://modrinth.com/mod/dataattributes)
-- [CurseForge](https://www.curseforge.com/minecraft/mc-mods/dataattributes)
-- [Original Data Attributes by CleverNucleus](https://modrinth.com/mod/data-attributes)
+Bare Minimum Studios maintains this continuation of the original [Data Attributes](https://modrinth.com/mod/data-attributes) by CleverNucleus. Current releases use the [Bare Minimum License v1.1](https://github.com/BareMinimumStudios/data-attributes/blob/HEAD/LICENSE).
 
 ## Sponsor
 
 [![Sponsor Banner](https://www.bisecthosting.com/partners/custom-banners/db76a74a-a111-4660-98b7-5a75c15a5951.png)](https://bisecthosting.com/bareminimum)
 
 Use code **`bareminimum`** to get **25% off your first month**!
-
-## License
-
-Current Bare Minimum Studios releases use the **Bare Minimum License (BML) v1.1**. See the [license](https://github.com/BareMinimumStudios/data-attributes/blob/HEAD/LICENSE) for the full terms.
