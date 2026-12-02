@@ -7,6 +7,7 @@ import com.google.common.collect.Multimap;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.bms.data_attributes.mutable.MutableAttribute;
 import net.bms.data_attributes.mutable.MutableAttributeInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -83,7 +84,12 @@ abstract class AttributeMapMixin implements MutableAttributeMap {
 	@ModifyExpressionValue(method = "getValue", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
 	private Object data_attributes$getValue(Object original, @Local(argsOnly = true) Holder<Attribute> holder) {
 		ResourceLocation identifier = BuiltInRegistries.ATTRIBUTE.getKey(holder.value());
-		return this.data_attributes$custom.get(identifier);
+		AttributeInstance instance = this.data_attributes$custom.get(identifier);
+        if (instance == null && holder.value() instanceof MutableAttribute attribute
+                && !attribute.data_attributes$parentsMutable().isEmpty()) {
+            instance = this.getInstance(holder);
+        }
+        return instance != null ? instance : original;
 	}
 
 	@ModifyExpressionValue(method = "getBaseValue", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))

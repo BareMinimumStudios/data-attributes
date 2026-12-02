@@ -8,11 +8,11 @@ plugins {
 }
 
 group = "net.bms.data_attributes"
-version = "3.1.0"
+version = "3.1.1"
 val minecraftTarget = providers.gradleProperty("minecraftTarget").getOrElse("1.21.1")
 val modern = minecraftTarget == "26.3"
 val sourceRoot = if (modern) "src/26.3" else "src"
-if (modern) layout.buildDirectory.set(layout.projectDirectory.dir("build/26.3"))
+if (modern) layout.buildDirectory.set(layout.projectDirectory.dir("out/26.3"))
 
 repositories {
     cloche.librariesMinecraft()
@@ -165,11 +165,12 @@ cloche {
 
 kotlin {
     jvmToolchain(if (modern) 25 else 21)
+    if (!modern) sourceSets.named("main") { kotlin.srcDir("src/shared/kotlin") }
     if (modern) {
         sourceSets.named("main") { kotlin.setSrcDirs(emptyList<String>()) }
         for (loader in listOf("fabric", "neoforge")) {
             sourceSets.named(loader) {
-                kotlin.setSrcDirs(listOf("$sourceRoot/main/kotlin", "$sourceRoot/$loader/kotlin"))
+                kotlin.setSrcDirs(listOf("$sourceRoot/main/kotlin", "$sourceRoot/$loader/kotlin", "src/shared/kotlin"))
             }
         }
     }

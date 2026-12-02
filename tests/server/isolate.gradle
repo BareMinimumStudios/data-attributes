@@ -1,0 +1,7 @@
+gradle.projectsEvaluated {
+    rootProject.tasks.withType(JavaExec).configureEach {
+        if (name == "runFabricServer" || name == "runNeoforgeServer") {
+            workingDir(System.getenv("DA_TEST_WORLD"))
+        }
+    }
+}

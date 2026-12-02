@@ -5,6 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-02
+
+### Changed
+
+- Compile identical Kotlin runtime code from shared sources on both Minecraft versions.
+- Add repeatable Fabric and NeoForge server tests for save, restart, datapack reload, and world upgrades.
+
+### Fixed
+
+- Keep 26.3 build outputs separate from 1.21.1 to avoid collisions when switching targets.
+- Calculate derived attributes even before their live attribute instance has been read.
+- Resolve recognized Minecraft 1.21.1 attribute IDs in 26.3 datapacks and server configuration.
+
 ## [3.1.0] - 2026-12-02
 
 ### Added
@@ -80,7 +93,8 @@ Minecraft 1.21.1 rewrite for Fabric and NeoForge.
 - Implicit entity-category definitions crashing when no vanilla supplier exists.
 - Stale attribute override state remaining after an override is removed.
 
-[Unreleased]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.0...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.1...HEAD
+[3.1.1]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.0...3.1.1
 [3.1.0]: https://github.com/BareMinimumStudios/data-attributes/compare/3.0.1...3.1.0
 [3.0.1]: https://github.com/BareMinimumStudios/data-attributes/compare/3.0.0...3.0.1
 [3.0.0]: https://github.com/BareMinimumStudios/data-attributes/releases/tag/3.0.0

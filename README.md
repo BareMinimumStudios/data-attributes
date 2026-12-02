@@ -84,7 +84,7 @@ Build both loaders from the repository root. Select the Minecraft version with t
 ./gradlew -PminecraftTarget=26.3 build
 ```
 
-The JARs go to `build/libs` for 1.21.1 and `build/26.3/libs` for 26.3.
+The JARs go to `build/libs` for 1.21.1 and `out/26.3/libs` for 26.3.
 
 ## Links
 

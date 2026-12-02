@@ -26,12 +26,12 @@ object ConfigState {
     /** Publishes one defensively-copied snapshot for the next manager rebuild. */
     fun replace(value: ConfigSnapshot) {
         snapshot = ConfigSnapshot(
-            overrides = value.overrides.mapValuesTo(LinkedHashMap()) { (_, override) -> override.copy() },
-            functions = value.functions.mapValuesTo(LinkedHashMap()) { (_, functions) ->
+            overrides = LegacyAttributeIds.normalize(value.overrides).mapValuesTo(LinkedHashMap()) { (_, override) -> override.copy() },
+            functions = LegacyAttributeIds.functions(value.functions).mapValuesTo(LinkedHashMap()) { (_, functions) ->
                 functions.mapValuesTo(LinkedHashMap()) { (_, function) -> function.copy() }
             },
             entityTypes = value.entityTypes.mapValuesTo(LinkedHashMap()) { (_, data) ->
-                EntityTypeData(data.data.mapValuesTo(LinkedHashMap()) { (_, entry) -> entry.copy() })
+                EntityTypeData(LegacyAttributeIds.normalize(data.data).mapValuesTo(LinkedHashMap()) { (_, entry) -> entry.copy() })
             }
         )
     }

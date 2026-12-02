@@ -56,7 +56,7 @@ jobs:
 
           version = os.environ["MOD_VERSION"]
           minecraft = os.environ["MINECRAFT"]
-          build = Path("build/26.3" if minecraft == "26.3" else "build")
+          build = Path("out/26.3" if minecraft == "26.3" else "build")
           stage = Path("release-files")
           libs = stage / "build/libs"
           libs.mkdir(parents=True, exist_ok=True)

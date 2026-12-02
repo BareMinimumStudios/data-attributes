@@ -4,6 +4,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.decodeFromStream
 import net.bms.data_attributes.DataAttributes
 import net.bms.data_attributes.config.Cache
+import net.bms.data_attributes.config.LegacyAttributeIds
 import net.bms.data_attributes.config.impl.AttributeConfigManager
 import net.bms.data_attributes.serde.DataAttributesSerialization
 import net.minecraft.core.registries.BuiltInRegistries
@@ -61,14 +62,14 @@ object AttributesResourceHandler {
 
     private fun readOverrides(manager: ResourceManager, cache: Cache) {
         forEachResource(manager, "$DIRECTORY/overrides") { id, resource ->
-            decode<Cache.Overrides>(id, resource)?.entries?.let(cache.overrides.entries::putAll)
+            decode<Cache.Overrides>(id, resource)?.entries?.let(LegacyAttributeIds::normalize)?.let(cache.overrides.entries::putAll)
         }
     }
 
     private fun readFunctions(manager: ResourceManager, cache: Cache) {
         forEachResource(manager, "$DIRECTORY/functions") { id, resource ->
             val decoded = decode<Cache.Functions>(id, resource) ?: return@forEachResource
-            for ((attributeId, functions) in decoded.entries) {
+            for ((attributeId, functions) in LegacyAttributeIds.functions(decoded.entries)) {
                 cache.functions.entries.getOrPut(attributeId) { LinkedHashMap() }.putAll(functions)
             }
         }
@@ -78,7 +79,7 @@ object AttributesResourceHandler {
         forEachResource(manager, "$DIRECTORY/entity_types") { id, resource ->
             val decoded = decode<Cache.EntityTypes>(id, resource) ?: return@forEachResource
             for ((entityTypeId, attributes) in decoded.entries) {
-                cache.types.entries.getOrPut(entityTypeId) { LinkedHashMap() }.putAll(attributes)
+                cache.types.entries.getOrPut(entityTypeId) { LinkedHashMap() }.putAll(LegacyAttributeIds.normalize(attributes))
             }
         }
     }
