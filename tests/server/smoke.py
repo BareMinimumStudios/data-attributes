@@ -1,13 +1,14 @@
 import json, os, pathlib, re, secrets, socket, struct, subprocess, sys, tempfile, time
 root = pathlib.Path(__file__).resolve().parents[2]
 test = pathlib.Path(__file__).resolve().parent
-client_sync = sys.argv[4:] == ["--client-sync"]
+fzzy_edit = sys.argv[4:] == ["--fzzy-edit"]
+client_sync = fzzy_edit or sys.argv[4:] == ["--client-sync"]
 if (len(sys.argv) not in {4, 5} or (len(sys.argv) == 5 and not client_sync)
         or sys.argv[1] not in {"fabric", "neoforge"}
         or sys.argv[2] not in {"1.21.1", "26.3", "upgrade"}
         or sys.argv[3] != "--accept-eula"
         or (client_sync and sys.argv[2] == "upgrade")):
-    raise SystemExit("Usage: python tests/server/smoke.py fabric|neoforge 1.21.1|26.3|upgrade --accept-eula [--client-sync]")
+    raise SystemExit("Usage: python tests/server/smoke.py fabric|neoforge 1.21.1|26.3|upgrade --accept-eula [--client-sync|--fzzy-edit]")
 loader, mode = sys.argv[1:3]
 target = "1.21.1" if mode == "upgrade" else mode
 world = pathlib.Path(tempfile.mkdtemp(prefix=f"data-attributes-{target}-{loader}-"))
@@ -51,6 +52,8 @@ def run(phase, commands):
     if jdk:
         env["JAVA_HOME"] = jdk
     wrapper = ["cmd.exe", "/d", "/c", "gradlew.bat"] if os.name == "nt" else ["sh", "./gradlew"]
+    if fzzy_edit:
+        wrapper.extend(["-PtestFzzyEdit=server", "--project-cache-dir", str(root / "out/fzzy-edit" / target / "server-cache")])
     with log.open('w') as output:
         proc = subprocess.Popen([*wrapper,f'-PminecraftTarget={target}','--init-script',str(test/'isolate.gradle'),'run'+loader.capitalize()+'Server','--console=plain'], cwd=root, env=env, stdout=output,stderr=subprocess.STDOUT)
         try:
@@ -142,12 +145,15 @@ def check_client_sync(send):
         (config_dir / "neoforge-client.toml").write_text("showLoadWarnings = false\n")
     env = os.environ | {
         "DA_CLIENT_WORLD": str(game_dir),
+        "ALSOFT_DRIVERS": "null",
         "DA_TEST_ADDRESS": f"127.0.0.1:{server_port}",
     }
     jdk = env.get("JDK25" if target == "26.3" else "JDK21")
     if jdk:
         env["JAVA_HOME"] = jdk
     wrapper = ["cmd.exe", "/d", "/c", "gradlew.bat"] if os.name == "nt" else ["sh", "./gradlew"]
+    if fzzy_edit:
+        wrapper.extend(["-PtestFzzyEdit=client", "--project-cache-dir", str(root / "out/fzzy-edit" / target / "client-cache")])
     flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
     with log.open("w") as output:
         client = subprocess.Popen(
@@ -165,10 +171,29 @@ def check_client_sync(send):
                 if client.poll() is not None:
                     break
                 time.sleep(1)
-            raise AssertionError(f"Client did not apply the expected snapshot. See {log}")
+            raise AssertionError(f"Client did not apply the expected snapshot. See {log}\n{log.read_text(errors='replace')[-2500:]}")
 
         try:
             expect_snapshot(2, 1)
+            if fzzy_edit:
+                online = send("list").strip().rsplit(": ", 1)[-1]
+                if not re.fullmatch(r"[A-Za-z0-9_]{1,16}", online):
+                    raise AssertionError(f"Expected one local test player, got {online!r}")
+                send(f"op {online}")
+                send('forceload add 0 0')
+                time.sleep(1)
+                send('summon minecraft:cow 0 80 0 {Tags:["fzzy_edit"],NoAI:1b}')
+                check(send, "fzzy_edit", 10)
+                edit = game_dir / "fzzy-edit.tmp"
+                edit.write_text(
+                    f'"data_attributes.config.serverConfig.entities" = {{ '
+                    f'"minecraft:chicken" = {{ data = {{ "{attribute}" = {{ value = 12.0 }} }} }}, '
+                    f'"minecraft:cow" = {{ data = {{ "{attribute}" = {{ value = 23.0 }} }} }} }}\n'
+                )
+                edit.replace(game_dir / "fzzy-edit.toml")
+                expect_snapshot(3, 1)
+                check(send, "fzzy_edit", 23)
+                return
             jsonfile.write_text(json.dumps({"entries": {
                 "minecraft:pig": {attribute: {"value": 50}},
                 "minecraft:cow": {attribute: {"value": 23}},
@@ -188,11 +213,12 @@ if client_sync:
     configure(30)
     config = world / "config/data_attributes/config.json5"
     config.parent.mkdir(parents=True)
-    config.write_text(json.dumps({"version": 3, "serverConfig": {"entities": {
+    config.write_text(json.dumps({"version": 3, "serverConfig": {"overrides": {}, "functions": {}, "entities": {
         "minecraft:chicken": {"data": {attribute: {"value": 12}}},
     }}}))
     run(1, check_client_sync)
-    print(f"{loader} {target} client startup, join sync and live reload sync passed", flush=True)
+    update = "live Fzzy edit" if fzzy_edit else "datapack reload"
+    print(f"{loader} {target} client startup, join sync and {update} sync passed", flush=True)
     raise SystemExit(0)
 
 configure(30)

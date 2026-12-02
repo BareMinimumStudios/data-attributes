@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "net.bms.data_attributes.testing",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["FzzyEditClientMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

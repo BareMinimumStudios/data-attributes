@@ -12,7 +12,14 @@ version = "3.1.1"
 val minecraftTarget = providers.gradleProperty("minecraftTarget").getOrElse("1.21.1")
 val modern = minecraftTarget == "26.3"
 val sourceRoot = if (modern) "src/26.3" else "src"
-if (modern) layout.buildDirectory.set(layout.projectDirectory.dir("out/26.3"))
+val fzzyEditFixture = providers.gradleProperty("testFzzyEdit").orNull
+require(fzzyEditFixture == null || fzzyEditFixture in setOf("client", "server"))
+val testFzzyEdit = fzzyEditFixture == "client"
+if (fzzyEditFixture != null) {
+    layout.buildDirectory.set(layout.projectDirectory.dir("out/fzzy-edit/$minecraftTarget/$fzzyEditFixture"))
+} else if (modern) {
+    layout.buildDirectory.set(layout.projectDirectory.dir("out/26.3"))
+}
 
 repositories {
     cloche.librariesMinecraft()
@@ -68,6 +75,7 @@ cloche {
 
     common {
         mixins.from("$sourceRoot/main/data_attributes.mixins.json")
+        if (testFzzyEdit) mixins.from("tests/server/client/data_attributes.fzzy-edit.mixins.json")
 
         if (!modern) mappings {
             official()
@@ -208,5 +216,14 @@ if (modern) {
         it.name == "compileFabricKotlin" || it.name == "compileNeoforgeKotlin"
     }.configureEach {
         source(fileTree("$sourceRoot/main/java") { include("**/*.java") })
+    }
+}
+
+
+if (testFzzyEdit) {
+    for (loader in listOf("Fabric", "Neoforge")) {
+        tasks.named<JavaCompile>("compile${loader}Java") {
+            source(file("tests/server/client/FzzyEditClientMixin.java"))
+        }
     }
 }

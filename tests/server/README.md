@@ -34,3 +34,20 @@ using a development account. It needs a graphics-capable desktop and can open a
 game window. No keyboard or mouse input is needed. The test uses an isolated
 client game directory and checks that server configuration and the datapack
 baseline arrive separately on join and after a server `/reload`.
+
+## Live Fzzy Config edits
+
+Use `--fzzy-edit` instead of `--client-sync` to test the client-to-server edit
+path without interacting with the game window:
+
+```text
+python tests/server/smoke.py neoforge 26.3 --accept-eula --fzzy-edit
+```
+
+Run this for each loader and Minecraft version. The fixture grants operator
+permissions to its one loopback client. The client submits the Fzzy Config edit
+packet normally sent when saving an in-game edit. The test checks the returned
+snapshot, the unchanged datapack preview, and the updated base value on an
+already-loaded cow. Client and server use separate build outputs to avoid
+Windows locking their shared game JAR. The test mixin is compiled only for
+the fixture client and is absent from normal release JARs.
