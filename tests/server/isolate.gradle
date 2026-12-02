@@ -3,5 +3,10 @@ gradle.projectsEvaluated {
         if (name == "runFabricServer" || name == "runNeoforgeServer") {
             workingDir(System.getenv("DA_TEST_WORLD"))
         }
+        if ((name == "runFabricClient" || name == "runNeoforgeClient") && System.getenv("DA_CLIENT_WORLD")) {
+            workingDir(System.getenv("DA_CLIENT_WORLD"))
+            systemProperty("data_attributes.logConfigSync", "true")
+            args("--quickPlayMultiplayer", System.getenv("DA_TEST_ADDRESS"))
+        }
     }
 }

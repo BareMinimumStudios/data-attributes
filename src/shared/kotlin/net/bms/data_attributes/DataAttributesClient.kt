@@ -1,6 +1,7 @@
 package net.bms.data_attributes
 
 import net.bms.data_attributes.config.impl.AttributeConfigManager
+import java.lang.Boolean.getBoolean
 
 object DataAttributesClient {
     @JvmField
@@ -24,6 +25,15 @@ object DataAttributesClient {
     fun receive(packet: AttributeConfigManager.Packet) {
         MANAGER.readPacket(packet)
         MANAGER.onDataUpdate()
-        datapackPreviewSink?.invoke(packet.datapackDefaults)
+        val preview = datapackPreviewSink
+        preview?.invoke(packet.datapackDefaults)
+        if (getBoolean("data_attributes.logConfigSync")) {
+            DataAttributes.LOGGER.info(
+                "Applied Data Attributes sync: {} entity entries, {} datapack entries, preview={}",
+                MANAGER.entityTypes.size,
+                packet.datapackDefaults.entityTypes.size,
+                preview != null
+            )
+        }
     }
 }
