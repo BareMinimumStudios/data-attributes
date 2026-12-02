@@ -70,12 +70,11 @@ class AttributeMapHandler(
         val implicits = LinkedHashMap<Int, Tuple<EntityTypeData>>()
         val explicits = LinkedHashMap<EntityType<out LivingEntity>, EntityTypeData>()
 
-        entries.keys.mapNotNull { identifier ->
+        entries.mapNotNull { (identifier, data) ->
             val entry = instances[identifier] ?: return@mapNotNull null
-            Triple(entry.value, entry.livingEntity, identifier)
-        }.sortedBy { it.first }.forEach { (hierarchy, entityClass, identifier) ->
-            val data = entries[identifier] ?: return@forEach
-            implicits[hierarchy] = Tuple(entityClass, data)
+            entry.value to Tuple(entry.livingEntity, data)
+        }.sortedBy { it.first }.forEach { (hierarchy, data) ->
+            implicits[hierarchy] = data
         }
 
         entries.forEach { (identifier, data) ->

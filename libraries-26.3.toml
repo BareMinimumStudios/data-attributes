@@ -1,0 +1,32 @@
+[versions]
+# Build / language
+cloche = "0.19.14"
+kotlin = "2.4.10"
+kotlinx-serialization = "1.9.0"
+fabric-language-kotlin = "1.14.4+kotlin.2.5.0"
+neoforge-language-kotlin = "6.5.0"
+
+# Config
+fzzy-fabric = "0.7.7+fix3+26.3"
+fzzy-neoforge = "0.7.7+fix3+26.3+neoforge"
+
+# Mixins
+mixin-extras = "0.5.3"
+
+# Loaders
+fabric-loader = "0.20.1"
+neoforge-loader = "26.3.0.119"
+fabric-api = "0.168.0"
+
+[plugins]
+cloche = { id = "earth.terrarium.cloche", version.ref = "cloche" }
+
+[libraries]
+fabric-language-kotlin = { module = "net.fabricmc:fabric-language-kotlin", version.ref = "fabric-language-kotlin" }
+neoforge-language-kotlin = { module = "thedarkcolour:kotlinforforge-neoforge", version.ref = "neoforge-language-kotlin" }
+
+fzzy-config-fabric = { module = "me.fzzyhmstrs:fzzy_config", version.ref = "fzzy-fabric" }
+fzzy-config-neoforge = { module = "me.fzzyhmstrs:fzzy_config", version.ref = "fzzy-neoforge" }
+
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+mixinextras = { module = "io.github.llamalad7:mixinextras-common", version.ref = "mixin-extras" }

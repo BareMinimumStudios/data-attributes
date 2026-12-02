@@ -1,5 +1,11 @@
 # Data Attributes configuration
 
+Examples using `minecraft:generic.max_health` target Minecraft 1.21.1. On
+Minecraft 26.3, use `minecraft:max_health`. When carrying a datapack or server
+configuration forward, check its attribute IDs against the target game's
+registry.
+
+
 Data Attributes uses Fzzy Config for its server-owned configuration on both Fabric and NeoForge. The same logical model is used on both loaders, while each loader compiles against its own Fzzy Config artifact.
 
 ## Priority model

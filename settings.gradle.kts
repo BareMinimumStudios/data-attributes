@@ -13,6 +13,8 @@ pluginManagement {
 
 dependencyResolutionManagement {
     versionCatalogs.create("libs") {
-        from(files("libraries.toml"))
+        val target = providers.gradleProperty("minecraftTarget").getOrElse("1.21.1")
+        require(target in setOf("1.21.1", "26.3")) { "Unsupported Minecraft target: $target" }
+        from(files(if (target == "26.3") "libraries-26.3.toml" else "libraries.toml"))
     }
 }

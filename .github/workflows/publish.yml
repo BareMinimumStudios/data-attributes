@@ -2,6 +2,15 @@ name: publish
 
 on:
   workflow_dispatch:
+    inputs:
+      minecraft:
+        description: Minecraft version to release
+        type: choice
+        required: true
+        default: "1.21.1"
+        options:
+          - "1.21.1"
+          - "26.3"
 
 concurrency:
   group: data-attributes-publish
@@ -20,7 +29,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 21
+          java-version: ${{ inputs.minecraft == '26.3' && 25 || 21 }}
           cache: gradle
 
       - name: Read mod version
@@ -33,18 +42,30 @@ jobs:
       - name: Build both loaders
         run: |
           chmod +x ./gradlew
-          ./gradlew build --warning-mode all
+          ./gradlew -PminecraftTarget=${{ inputs.minecraft }} build --warning-mode all
 
-      - name: Verify release files
-        shell: bash
+      - name: Stage release files
+        env:
+          MOD_VERSION: ${{ steps.meta.outputs.version }}
+          MINECRAFT: ${{ inputs.minecraft }}
         run: |
-          find build/libs -maxdepth 1 -type f -name '*.jar' -print
           python3 - <<'PY'
+          import os
           from pathlib import Path
-          for loader in ('fabric', 'neoforge'):
-              matches = list(Path('build/libs').glob(f'*-{loader}.jar'))
+          from shutil import copy2
+
+          version = os.environ["MOD_VERSION"]
+          minecraft = os.environ["MINECRAFT"]
+          build = Path("build/26.3" if minecraft == "26.3" else "build")
+          stage = Path("release-files")
+          libs = stage / "build/libs"
+          libs.mkdir(parents=True, exist_ok=True)
+          for loader in ("fabric", "neoforge"):
+              matches = list((build / "libs").glob(f"*-{version}-{loader}.jar"))
               if len(matches) != 1:
-                  raise SystemExit(f'Expected one release JAR for {loader}; found {matches}')
+                  raise SystemExit(f"Expected one release JAR for {loader}; found {matches}")
+              copy2(matches[0], libs / matches[0].name)
+          copy2("RELEASE-NOTES.md", stage)
           PY
 
       - name: Save release files
@@ -52,10 +73,7 @@ jobs:
         with:
           name: release-files
           if-no-files-found: error
-          path: |
-            build/libs/*-fabric.jar
-            build/libs/*-neoforge.jar
-            RELEASE-NOTES.md
+          path: release-files/
 
   github-release:
     needs: build
@@ -71,9 +89,9 @@ jobs:
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          github-tag: ${{ needs.build.outputs.version }}
+          github-tag: ${{ needs.build.outputs.version }}${{ inputs.minecraft == '26.3' && '+26.3' || '' }}
           github-commitish: ${{ github.sha }}
-          name: Data Attributes ${{ needs.build.outputs.version }} — Minecraft 1.21.1
+          name: Data Attributes ${{ needs.build.outputs.version }} — Minecraft ${{ inputs.minecraft }}
           version: ${{ needs.build.outputs.version }}
           version-type: release
           changelog-file: RELEASE-NOTES.md
@@ -84,16 +102,30 @@ jobs:
   marketplaces:
     needs: build
     runs-on: ubuntu-latest
+    name: ${{ matrix.loader }} / ${{ matrix.platform }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - loader: fabric
+            platform: modrinth
+            dependencies: |
+              fabric-api(required){modrinth:fabric-api}{curseforge:fabric-api}
+              fabric-language-kotlin(required){modrinth:fabric-language-kotlin}{curseforge:fabric-language-kotlin}
+              fzzy_config(required){modrinth:fzzy-config}{curseforge:fzzy-config}
+          - loader: fabric
+            platform: curseforge
             dependencies: |
               fabric-api(required){modrinth:fabric-api}{curseforge:fabric-api}
               fabric-language-kotlin(required){modrinth:fabric-language-kotlin}{curseforge:fabric-language-kotlin}
               fzzy_config(required){modrinth:fzzy-config}{curseforge:fzzy-config}
           - loader: neoforge
+            platform: modrinth
+            dependencies: |
+              kotlinforforge(required){modrinth:kotlin-for-forge}{curseforge:kotlin-for-forge}
+              fzzy_config(required){modrinth:fzzy-config}{curseforge:fzzy-config}
+          - loader: neoforge
+            platform: curseforge
             dependencies: |
               kotlinforforge(required){modrinth:kotlin-for-forge}{curseforge:kotlin-for-forge}
               fzzy_config(required){modrinth:fzzy-config}{curseforge:fzzy-config}
@@ -102,19 +134,19 @@ jobs:
         with:
           name: release-files
 
-      - name: Publish ${{ matrix.loader }} to Modrinth and CurseForge
+      - name: Publish ${{ matrix.loader }} to ${{ matrix.platform }}
         uses: Kir-Antipov/mc-publish@v3.3
         with:
-          modrinth-id: KCGxOJsE
-          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
-          curseforge-id: 955929
-          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          modrinth-id: ${{ matrix.platform == 'modrinth' && 'KCGxOJsE' || '' }}
+          modrinth-token: ${{ matrix.platform == 'modrinth' && secrets.MODRINTH_TOKEN || '' }}
+          curseforge-id: ${{ matrix.platform == 'curseforge' && '955929' || '' }}
+          curseforge-token: ${{ matrix.platform == 'curseforge' && secrets.CURSEFORGE_TOKEN || '' }}
           files: build/libs/*-${{ matrix.loader }}.jar
-          name: ${{ needs.build.outputs.version }}+1.21.1-${{ matrix.loader }}
-          version: ${{ needs.build.outputs.version }}+1.21.1-${{ matrix.loader }}
+          name: ${{ needs.build.outputs.version }}+${{ inputs.minecraft }}-${{ matrix.loader }}
+          version: ${{ needs.build.outputs.version }}+${{ inputs.minecraft }}-${{ matrix.loader }}
           version-type: release
           changelog-file: RELEASE-NOTES.md
           dependencies: ${{ matrix.dependencies }}
-          game-versions: 1.21.1
+          game-versions: ${{ inputs.minecraft }}
           loaders: ${{ matrix.loader }}
-          java: 21
+          java: ${{ inputs.minecraft == '26.3' && 25 || 21 }}

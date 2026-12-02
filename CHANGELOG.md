@@ -5,8 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-02
+
+### Added
+
+- Support Minecraft 26.3 on Fabric and NeoForge with Java 25.
+
 ### Changed
 
+- Publish each loader to Modrinth and CurseForge in separate jobs so failed uploads can be retried independently.
+- Reuse entity configuration entries directly when building implicit groups.
 - Updated the project license to BML v1.1 and included the license text in both loader JARs.
 
 ## [3.0.1] - 2026-11-27
@@ -72,6 +80,7 @@ Minecraft 1.21.1 rewrite for Fabric and NeoForge.
 - Implicit entity-category definitions crashing when no vanilla supplier exists.
 - Stale attribute override state remaining after an override is removed.
 
-[Unreleased]: https://github.com/BareMinimumStudios/data-attributes/compare/3.0.1...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.0...HEAD
+[3.1.0]: https://github.com/BareMinimumStudios/data-attributes/compare/3.0.1...3.1.0
 [3.0.1]: https://github.com/BareMinimumStudios/data-attributes/compare/3.0.0...3.0.1
 [3.0.0]: https://github.com/BareMinimumStudios/data-attributes/releases/tag/3.0.0

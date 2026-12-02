@@ -11,7 +11,7 @@
 <a href="https://github.com/BareMinimumStudios/data-attributes/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/data-attributes?style=for-the-badge&amp;labelColor=191917&amp;color=F1EDE6" alt="Stars" height="28"></a>
 </p>
 
-<p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 · Fabric + NeoForge · Java 21</strong></p>
+<p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 and 26.3 | Fabric + NeoForge</strong></p>
 
 # Data Attributes
 
@@ -36,7 +36,7 @@ Choose the file for your loader and install its dependencies:
 - **Fabric:** Fabric API, Fabric Language Kotlin, and Fzzy Config.
 - **NeoForge:** Kotlin for Forge (NeoForge) and Fzzy Config.
 
-Both builds target **Minecraft 1.21.1** and use **Java 21**. AttributeFix can conflict because it also changes attribute bounds.
+Use **Java 21** for Minecraft **1.21.1**, or **Java 25** for Minecraft **26.3**. AttributeFix can conflict because it also changes attribute bounds.
 
 See the [configuration reference](https://github.com/BareMinimumStudios/data-attributes/blob/HEAD/CONFIGURATION.md) for fields and examples, or browse the [documentation](https://bareminimumstudios.github.io/Bare-Minimum-Docs/data-attributes/home/).
 

@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 plugins {
     `maven-publish`
     kotlin("jvm") version libs.versions.kotlin
@@ -6,7 +8,11 @@ plugins {
 }
 
 group = "net.bms.data_attributes"
-version = "3.0.1"
+version = "3.1.0"
+val minecraftTarget = providers.gradleProperty("minecraftTarget").getOrElse("1.21.1")
+val modern = minecraftTarget == "26.3"
+val sourceRoot = if (modern) "src/26.3" else "src"
+if (modern) layout.buildDirectory.set(layout.projectDirectory.dir("build/26.3"))
 
 repositories {
     cloche.librariesMinecraft()
@@ -21,6 +27,8 @@ repositories {
     }
 
     maven("https://thedarkcolour.github.io/KotlinForForge/")
+    if (modern) maven("https://repo.nyon.dev/releases") { content { includeGroup("dev.nyon") } }
+    maven("https://maven.terraformersmc.com/releases/") { content { includeGroup("com.terraformersmc") } }
     maven {
         name = "FzzyMaven"
         url = uri("https://maven.fzzyhmstrs.me/")
@@ -45,12 +53,23 @@ cloche {
         sources = "https://github.com/BareMinimumStudios/data-attributes"
         issues = "https://github.com/BareMinimumStudios/data-attributes/issues"
 
+        dependencies {
+            dependency {
+                modId = "minecraft"
+                version {
+                    start = minecraftTarget
+                    end = if (modern) "26.3.1" else "1.21.2"
+                    endExclusive = true
+                }
+            }
+        }
+
     }
 
     common {
-        mixins.from("src/main/data_attributes.mixins.json")
+        mixins.from("$sourceRoot/main/data_attributes.mixins.json")
 
-        mappings {
+        if (!modern) mappings {
             official()
         }
 
@@ -60,7 +79,7 @@ cloche {
         }
     }
 
-    minecraftVersion = "1.21.1"
+    minecraftVersion = minecraftTarget
 
     neoforge {
         loaderVersion = libs.versions.neoforge.loader
@@ -76,6 +95,12 @@ cloche {
         }
 
         metadata {
+            if (modern) withToml {
+                val toml = asString()
+                val field = toml.indexOf("logoFile =")
+                check(field >= 0) { "Missing NeoForge icon field" }
+                toml.replace(field, field + "logoFile".length, "iconFile")
+            }
             modLoader = "kotlinforforge"
             loaderVersion {
                 start = libs.versions.neoforge.language.kotlin.get()
@@ -139,8 +164,18 @@ cloche {
 }
 
 kotlin {
+    jvmToolchain(if (modern) 25 else 21)
+    if (modern) {
+        sourceSets.named("main") { kotlin.setSrcDirs(emptyList<String>()) }
+        for (loader in listOf("fabric", "neoforge")) {
+            sourceSets.named(loader) {
+                kotlin.setSrcDirs(listOf("$sourceRoot/main/kotlin", "$sourceRoot/$loader/kotlin"))
+            }
+        }
+    }
     compilerOptions {
-        freeCompilerArgs = listOf("-Xmulti-platform", "-Xno-check-actual", "-Xexpect-actual-classes")
+        freeCompilerArgs = listOf("-Xmulti-platform", "-Xexpect-actual-classes") +
+            if (modern) emptyList() else listOf("-Xno-check-actual")
     }
 }
 
@@ -150,4 +185,27 @@ dependencies {
 
 tasks.withType<ProcessResources>().configureEach {
     from("LICENSE")
+}
+
+
+if (modern) {
+    sourceSets.named("main") {
+        java.setSrcDirs(emptyList<String>())
+        resources.setSrcDirs(listOf("$sourceRoot/main/resources"))
+    }
+    for (loader in listOf("fabric", "neoforge")) {
+        sourceSets.named(loader) {
+            java.setSrcDirs(listOf("$sourceRoot/main/java", "$sourceRoot/$loader/java"))
+            resources.setSrcDirs(listOf("$sourceRoot/$loader/resources"))
+        }
+    }
+}
+
+
+if (modern) {
+    tasks.withType<KotlinCompile>().matching {
+        it.name == "compileFabricKotlin" || it.name == "compileNeoforgeKotlin"
+    }.configureEach {
+        source(fileTree("$sourceRoot/main/java") { include("**/*.java") })
+    }
 }

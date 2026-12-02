@@ -16,12 +16,12 @@
 </p>
 
 <p align="center">
-  <strong>Minecraft 1.21.1 · Fabric + NeoForge · Java 21</strong>
+  <strong>Minecraft 1.21.1 and 26.3 | Fabric + NeoForge</strong>
 </p>
 
 # Data Attributes
 
-Data Attributes lets pack makers, server admins, and mod developers customize Minecraft's entity attributes through datapacks and server configuration. These features are available in the **3.0.1 release for Minecraft 1.21.1** on Fabric and NeoForge.
+Data Attributes lets pack makers, server admins, and mod developers customize Minecraft's entity attributes through datapacks and server configuration. Both Minecraft 1.21.1 and 26.3 are supported on Fabric and NeoForge.
 
 Bare Minimum Studios maintains this continuation of the original [Data Attributes](https://modrinth.com/mod/data-attributes) by CleverNucleus.
 
@@ -44,7 +44,7 @@ Choose the file for your loader and install its dependencies:
 - **Fabric:** Fabric API, Fabric Language Kotlin, and Fzzy Config.
 - **NeoForge:** Kotlin for Forge (NeoForge) and Fzzy Config.
 
-Both builds target **Minecraft 1.21.1** and use **Java 21**. AttributeFix can conflict because it also changes attribute bounds.
+Use **Java 21** for Minecraft **1.21.1**, or **Java 25** for Minecraft **26.3**. AttributeFix can conflict because it also changes attribute bounds.
 
 See the [configuration reference](CONFIGURATION.md) for datapack paths, examples, and field definitions.
 
@@ -74,13 +74,17 @@ dependencies {
 }
 ```
 
-The 1.21.1 project is built with **Java 21**, **Kotlin**, and **Cloche**. Shared runtime code deliberately stays loader-neutral; loader-specific Fzzy Config integrations are compiled separately so Fabric mappings cannot leak into the NeoForge/Mojmap side.
-
-Build both targets with:
+Build both loaders from the repository root. Select the Minecraft version with the Gradle property and use the matching JDK.
 
 ```bash
-./gradlew build
+# Java 21
+./gradlew -PminecraftTarget=1.21.1 build
+
+# Java 25
+./gradlew -PminecraftTarget=26.3 build
 ```
+
+The JARs go to `build/libs` for 1.21.1 and `build/26.3/libs` for 26.3.
 
 ## Links
 

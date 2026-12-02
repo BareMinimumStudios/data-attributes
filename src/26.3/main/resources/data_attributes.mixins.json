@@ -1,0 +1,24 @@
+{
+    "required": true,
+    "package": "net.bms.data_attributes.mixin",
+    "compatibilityLevel": "JAVA_25",
+    "minVersion": "0.8",
+    "client": [],
+    "mixins": [
+        "AttributeInstanceMixin",
+        "PackedAttributeMixin",
+        "AttributeMapMixin",
+        "AttributeMixin",
+        "AttributeModifierMixin",
+        "AttributeSupplierMixin",
+        "LivingEntityMixin",
+        "MobEntityMixin",
+        "PlayerMixin",
+        "RangedAttributeMixin",
+        "item.ItemMixin",
+        "item.ItemStackMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    }
+}
