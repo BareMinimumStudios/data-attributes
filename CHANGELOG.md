@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.1.2] - 2026-12-06
+
+### Fixed
+
+- Prevent a tick crash when evaluating an attribute adds another entry to the previous attribute map during live migration.
+
 ## [3.1.1] - 2026-12-02
 
 ### Changed
@@ -93,7 +99,8 @@ Minecraft 1.21.1 rewrite for Fabric and NeoForge.
 - Implicit entity-category definitions crashing when no vanilla supplier exists.
 - Stale attribute override state remaining after an override is removed.
 
-[Unreleased]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.1...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.2...HEAD
+[3.1.2]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.1...3.1.2
 [3.1.1]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.0...3.1.1
 [3.1.0]: https://github.com/BareMinimumStudios/data-attributes/compare/3.0.1...3.1.0
 [3.0.1]: https://github.com/BareMinimumStudios/data-attributes/compare/3.0.0...3.0.1

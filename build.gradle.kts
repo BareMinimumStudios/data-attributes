@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "net.bms.data_attributes"
-version = "3.1.1"
+version = "3.1.2"
 val minecraftTarget = providers.gradleProperty("minecraftTarget").getOrElse("1.21.1")
 val modern = minecraftTarget == "26.3"
 val sourceRoot = if (modern) "src/26.3" else "src"
@@ -189,7 +189,8 @@ kotlin {
 }
 
 dependencies {
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
+    testRuntimeOnly("junit:junit:4.13.2")
 }
 
 tasks.withType<ProcessResources>().configureEach {
@@ -225,5 +226,14 @@ if (testFzzyEdit) {
         tasks.named<JavaCompile>("compile${loader}Java") {
             source(file("tests/server/client/FzzyEditClientMixin.java"))
         }
+    }
+}
+
+
+// The modern common compilation is intentionally empty. Compile the standalone
+// migration utility into the modern test source set as well as the loader JARs.
+if (modern) {
+    tasks.named<KotlinCompile>("compileTestKotlin") {
+        source("src/shared/kotlin/net/bms/data_attributes/util/AttributeMigration.kt")
     }
 }

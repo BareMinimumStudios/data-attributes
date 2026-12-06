@@ -1,6 +1,7 @@
 package net.bms.data_attributes.mixin;
 
 import java.util.*;
+import net.bms.data_attributes.util.AttributeMigration;
 
 import net.bms.data_attributes.api.event.AttributeModifiedEvents;
 import com.google.common.collect.Multimap;
@@ -185,7 +186,7 @@ abstract class AttributeMapMixin implements MutableAttributeMap {
 	public void data_attributes$migrateLiveState(final AttributeMap previous) {
 		MutableAttributeMap oldMap = (MutableAttributeMap) previous;
 
-		for (AttributeInstance oldInstance : oldMap.data_attributes$custom().values()) {
+		for (AttributeInstance oldInstance : AttributeMigration.snapshot(oldMap.data_attributes$custom())) {
 			Holder<Attribute> holder = oldInstance.getAttribute();
 			AttributeInstance newInstance = this.getInstance(holder);
 			if (newInstance == null) continue; // Attribute was removed from the rebuilt supplier.
