@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/data-attributes-banner.png" alt="Data Attributes banner" />
+  <img src="docs/assets/data-attributes-banner.webp" alt="Data Attributes banner" />
 </p>
 
 <p align="center">
@@ -88,6 +88,7 @@ The JARs go to `build/libs` for 1.21.1 and `out/26.3/libs` for 26.3.
 
 ## Links
 
+- [Shared Modrinth and CurseForge description](docs/marketplace/DESCRIPTION.md)
 - [Source](https://github.com/BareMinimumStudios/data-attributes)
 - [Issues](https://github.com/BareMinimumStudios/data-attributes/issues)
 - [Configuration reference](CONFIGURATION.md)

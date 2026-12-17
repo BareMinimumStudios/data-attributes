@@ -1,5 +1,5 @@
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/data-attributes/HEAD/docs/assets/data-attributes-banner.png" alt="Data Attributes banner" width="1080">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/data-attributes/HEAD/docs/assets/data-attributes-banner.webp" alt="Data Attributes banner" width="1080">
 </p>
 
 <p align="center" style="text-align: center;">
@@ -13,13 +13,13 @@
 
 <p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 and 26.3 | Fabric + NeoForge</strong></p>
 
-# Data Attributes: DC
+# Data Attributes
 
-Give zombies more health while leaving other mobs at their usual values. Or raise the health ceiling across your pack and let individual mobs keep their own starting values. Data Attributes lets you make either change with a datapack or the in-game server config.
+Give zombies more health without changing every mob. Raise the health cap for an entire pack, or make one stat scale with another. Data Attributes lets you set those rules in datapacks and adjust them in the in-game server config.
 
 ## What you can customize
 
-- **Attribute rules** set minimums and maximums, choose flat or diminishing stacking, and control value formatting. Raising the maximum for `minecraft:generic.max_health` gives other changes room to take effect. To change how much health an entity starts with, set its base value.
+- **Attribute rules** set minimums and maximums, choose flat or diminishing stacking, and control value formatting. Raising the maximum health limit gives other changes room to take effect. To change how much health an entity starts with, set its base value.
 - **Attribute functions** let a source attribute add to or multiply a derived attribute using a coefficient. Use them to connect stats without writing a separate mod.
 - **Entity base values** apply to specific entity IDs or groups such as mobs and animals. More specific groups override broader ones, and an explicit entity entry takes precedence. An entry changes only the attributes it lists.
 

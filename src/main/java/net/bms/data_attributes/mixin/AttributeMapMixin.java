@@ -120,7 +120,7 @@ abstract class AttributeMapMixin implements MutableAttributeMap {
 
 	@Inject(method = "assignAllValues", at = @At("HEAD"), cancellable = true)
 	private void data_attributes$setFrom(AttributeMap other, CallbackInfo ci) {
-		((MutableAttributeMap) other).data_attributes$custom().values().forEach(attributeInstance -> {
+		AttributeMigration.snapshot(((MutableAttributeMap) other).data_attributes$custom()).forEach(attributeInstance -> {
 			Holder<Attribute> holder = attributeInstance.getAttribute();
 			AttributeInstance targetInstance = this.getInstance(holder);
 
@@ -142,7 +142,7 @@ abstract class AttributeMapMixin implements MutableAttributeMap {
 
 	@Inject(method = "assignBaseValues", at = @At("HEAD"), cancellable = true)
 	private void data_attributes$setBaseValuesFrom(AttributeMap other, CallbackInfo ci) {
-		((MutableAttributeMap) other).data_attributes$custom().values().forEach(attributeInstance -> {
+		AttributeMigration.snapshot(((MutableAttributeMap) other).data_attributes$custom()).forEach(attributeInstance -> {
 			AttributeInstance target = this.getInstance(attributeInstance.getAttribute());
 			if (target != null) {
 				target.setBaseValue(attributeInstance.getBaseValue());
@@ -174,7 +174,7 @@ abstract class AttributeMapMixin implements MutableAttributeMap {
 
 	@Override
 	public void data_attributes$refresh() {
-		this.data_attributes$custom.values().forEach(instance -> ((MutableAttributeInstance) instance).data_attributes$refresh());
+		AttributeMigration.snapshot(this.data_attributes$custom).forEach(instance -> ((MutableAttributeInstance) instance).data_attributes$refresh());
 	}
 
 	@Override

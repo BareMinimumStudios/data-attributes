@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.1.3] - 2026-12-17
+
+### Changed
+
+- Updated the mod icon and banner and combined the Modrinth and CurseForge descriptions.
+- Updated the Gradle wrapper to 9.9.4.
+
+### Fixed
+
+- Allow attribute callbacks to add or remove entries while copying or refreshing attributes on both Minecraft versions.
+
 ## [3.1.2] - 2026-12-06
 
 ### Fixed
@@ -99,7 +110,8 @@ Minecraft 1.21.1 rewrite for Fabric and NeoForge.
 - Implicit entity-category definitions crashing when no vanilla supplier exists.
 - Stale attribute override state remaining after an override is removed.
 
-[Unreleased]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.2...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.3...HEAD
+[3.1.3]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.2...3.1.3
 [3.1.2]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.1...3.1.2
 [3.1.1]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.0...3.1.1
 [3.1.0]: https://github.com/BareMinimumStudios/data-attributes/compare/3.0.1...3.1.0

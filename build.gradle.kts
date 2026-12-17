@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "net.bms.data_attributes"
-version = "3.1.2"
+version = "3.1.3"
 val minecraftTarget = providers.gradleProperty("minecraftTarget").getOrElse("1.21.1")
 val modern = minecraftTarget == "26.3"
 val sourceRoot = if (modern) "src/26.3" else "src"
