@@ -127,6 +127,10 @@ abstract class AttributeMapMixin implements MutableAttributeMap {
 			if (targetInstance != null) {
 				double previousValue = targetInstance.getValue();
 				targetInstance.replaceFrom(attributeInstance);
+				// Vanilla copies the base value but knows nothing about its origin.
+				((MutableAttributeInstance) targetInstance).data_attributes$setSupplierOwnedBase(
+					((MutableAttributeInstance) attributeInstance).data_attributes$isSupplierOwnedBase()
+				);
 				AttributeModifiedEvents.MODIFIED.invoker().onModified(
 					holder.value(),
 					this.data_attributes$livingEntity,

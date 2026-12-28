@@ -1,6 +1,6 @@
 # Data Attributes configuration
 
-Examples using `minecraft:generic.max_health` target Minecraft 1.21.1. On
+Examples using `minecraft:generic.max_health` target Minecraft 1.20.1 and 1.21.1. On
 Minecraft 26.3, use `minecraft:max_health`. The 26.3 build accepts legacy vanilla
 attribute IDs when the renamed attribute is registered and logs the replacement.
 Prefer current IDs in new entries. Update pack metadata for 26.3 when upgrading

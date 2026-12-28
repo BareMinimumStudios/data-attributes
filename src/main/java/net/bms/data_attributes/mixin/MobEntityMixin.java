@@ -19,7 +19,7 @@ abstract class MobEntityMixin {
     }
 
     @ModifyExpressionValue(method = "canReplaceCurrentItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;getApproximateAttackDamageWithItem(Lnet/minecraft/world/item/ItemStack;)D", ordinal = 1))
-    private double data_attributes$getAttackDamage_sword_old(double original, @Local(ordinal = 0, argsOnly = true) ItemStack oldStack) {
+    private double data_attributes$getAttackDamage_sword_old(double original, @Local(ordinal = 1, argsOnly = true) ItemStack oldStack) {
     	Integer value = ((ItemHelper) oldStack.getItem()).getAttackDamage(oldStack);
     	return value != null ? value : original;
     }

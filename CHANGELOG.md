@@ -5,6 +5,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-28
+
+### Added
+
+- Added Minecraft 1.20.1 support on Fabric and Forge, including datapack reloads, server configuration and attribute migration.
+
+### Changed
+
+- Build and verify both loader artifacts before publishing. Choose a Minecraft version, destination, loader and release channel, or prepare the files without uploading them to the stores.
+
+### Fixed
+
+- Fixed duplicate Forge module and resource discovery in the 1.20.1 development launchers.
+- Let idle Fzzy Config 0.7.7 workers exit after a dedicated Fabric 1.20.1 server stops, without interrupting queued saves.
+- Preserve whether an attribute base was manually set when copying all attributes, so later reloads respect manual changes.
+- Mobs comparing swords on 1.21.1 now read the equipped sword's stats from the correct stack.
+
 ## [3.1.3] - 2026-12-17
 
 ### Changed
@@ -110,7 +127,8 @@ Minecraft 1.21.1 rewrite for Fabric and NeoForge.
 - Implicit entity-category definitions crashing when no vanilla supplier exists.
 - Stale attribute override state remaining after an override is removed.
 
-[Unreleased]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.3...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/data-attributes/compare/3.2.0...HEAD
+[3.2.0]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.3...3.2.0
 [3.1.3]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.2...3.1.3
 [3.1.2]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.1...3.1.2
 [3.1.1]: https://github.com/BareMinimumStudios/data-attributes/compare/3.1.0...3.1.1

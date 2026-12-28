@@ -1,19 +1,25 @@
+import shutil
 import json, os, pathlib, re, secrets, socket, struct, subprocess, sys, tempfile, time
 root = pathlib.Path(__file__).resolve().parents[2]
 test = pathlib.Path(__file__).resolve().parent
 fzzy_edit = sys.argv[4:] == ["--fzzy-edit"]
 client_sync = fzzy_edit or sys.argv[4:] == ["--client-sync"]
 if (len(sys.argv) not in {4, 5} or (len(sys.argv) == 5 and not client_sync)
-        or sys.argv[1] not in {"fabric", "neoforge"}
-        or sys.argv[2] not in {"1.21.1", "26.3", "upgrade"}
+        or sys.argv[1] not in {"fabric", "forge", "neoforge"}
+        or sys.argv[2] not in {"1.20.1", "1.21.1", "26.3", "upgrade"}
         or sys.argv[3] != "--accept-eula"
         or (client_sync and sys.argv[2] == "upgrade")):
-    raise SystemExit("Usage: python tests/server/smoke.py fabric|neoforge 1.21.1|26.3|upgrade --accept-eula [--client-sync|--fzzy-edit]")
+    raise SystemExit("Usage: python tests/server/smoke.py fabric|forge|neoforge 1.20.1|1.21.1|26.3|upgrade --accept-eula [--client-sync|--fzzy-edit]")
 loader, mode = sys.argv[1:3]
 target = "1.21.1" if mode == "upgrade" else mode
+legacy = target == "1.20.1"
+if loader not in ("fabric", "forge" if legacy else "neoforge") or (legacy and fzzy_edit):
+    raise SystemExit("Unsupported loader or client fixture for this Minecraft version")
+modifier = "46dbfa0e-3218-4273-b247-fa6aa5290d54" if legacy else "smoke:bonus"
+modifier_args = f"{modifier} smoke 4 add" if legacy else f"{modifier} 4 add_value"
 world = pathlib.Path(tempfile.mkdtemp(prefix=f"data-attributes-{target}-{loader}-"))
 print(f"Test world and logs: {world}", flush=True)
-packver = 121 if target == '26.3' else 48
+packver = 121 if target == '26.3' else 15 if legacy else 48
 attribute = 'minecraft:max_health' if target == '26.3' else 'minecraft:generic.max_health'
 pack = world / 'world/datapacks/smoke'
 jsonfile = pack / 'data/smoke/data_attributes/entity_types/base.json'
@@ -26,6 +32,17 @@ armor = attribute.replace("max_health", "armor")
 functions = jsonfile.parent.parent / "functions" / "derived.json"
 functions.parent.mkdir()
 functions.write_text(json.dumps({"entries": {pack_attribute: {armor: {"value": 0.1}}}}))
+
+server_home = os.environ.get(f"DA_{loader.upper()}_SERVER") if legacy else None
+
+if legacy and client_sync and not server_home:
+    raise SystemExit(f"Set DA_{loader.upper()}_SERVER to the packaged server for the 1.20.1 multiplayer test")
+if server_home:
+    if loader == "fabric":
+        for jar in ("fabric-server-launch.jar", "server.jar"):
+            shutil.copyfile(pathlib.Path(server_home) / jar, world / jar)
+    for folder in ("libraries", "mods"):
+        shutil.copytree(pathlib.Path(server_home) / folder, world / folder)
 
 def free_port():
     with socket.socket() as sock:
@@ -55,7 +72,15 @@ def run(phase, commands):
     if fzzy_edit:
         wrapper.extend(["-PtestFzzyEdit=server", "--project-cache-dir", str(root / "out/fzzy-edit" / target / "server-cache")])
     with log.open('w') as output:
-        proc = subprocess.Popen([*wrapper,f'-PminecraftTarget={target}','--init-script',str(test/'isolate.gradle'),'run'+loader.capitalize()+'Server','--console=plain'], cwd=root, env=env, stdout=output,stderr=subprocess.STDOUT)
+        task = "run" + loader.capitalize() + ("1201" if legacy else "") + "Server"
+        launch = [*wrapper, f"-PminecraftTarget={target}", "--init-script", str(test / "isolate.gradle"), task, "--console=plain"]
+        if server_home and loader == "fabric":
+            launch = [str(pathlib.Path(env["JDK17"]) / "bin/java"), "-Djava.awt.headless=true", "-jar", "fabric-server-launch.jar", "nogui"]
+        elif server_home:
+            args = "win_args.txt" if os.name == "nt" else "unix_args.txt"
+            argfile, = world.glob(f"libraries/net/minecraftforge/forge/1.20.1-*/{args}")
+            launch = [str(pathlib.Path(env["JDK17"]) / "bin/java"), "-Djava.awt.headless=true", "@" + str(argfile), "nogui"]
+        proc = subprocess.Popen(launch, cwd=world if server_home else root, env=env, stdout=output, stderr=subprocess.STDOUT)
         try:
             for _ in range(120):
                 if proc.poll() is not None:
@@ -79,7 +104,7 @@ def run(phase, commands):
                     commands(send)
                 finally:
                     send('stop')
-            assert proc.wait(timeout=40)==0
+            assert proc.wait(timeout=40) == 0
         finally:
             if proc.poll() is None:
                 if os.name == "nt":
@@ -104,19 +129,19 @@ def first(send):
     check(send,'da_owned',3,armor,'get')
     send(f'attribute @e[tag=da_manual,limit=1] {attribute} base set 61')
     check(send,'da_manual',61)
-    send(f'attribute @e[tag=da_manual,limit=1] {attribute} modifier add smoke:bonus 4 add_value')
-    check(send,'da_manual',4,query='modifier value get smoke:bonus')
+    send(f'attribute @e[tag=da_manual,limit=1] {attribute} modifier add {modifier_args}')
+    check(send,'da_manual',4,query=f'modifier value get {modifier}')
     send('save-all flush')
 def second(send):
     check(send,'da_owned',40)
     check(send,'da_owned',4,armor,'get')
-    check(send,'da_manual',4,query='modifier value get smoke:bonus')
+    check(send,'da_manual',4,query=f'modifier value get {modifier}')
     check(send,'da_manual',61)
     configure(50)
     send('reload')
     check(send,'da_owned',50)
     check(send,'da_owned',5,armor,'get')
-    check(send,'da_manual',4,query='modifier value get smoke:bonus')
+    check(send,'da_manual',4,query=f'modifier value get {modifier}')
     check(send,'da_manual',61)
     lower = pack.with_name("priority")
     lower_json = lower / jsonfile.relative_to(pack)
@@ -139,10 +164,11 @@ def check_client_sync(send):
     (game_dir / "options.txt").write_text(
         "onboardAccessibility:false\nskipMultiplayerWarning:true\nrenderDistance:3\nmasterVolume:0.0\n"
     )
-    if loader == "neoforge":
+    if loader in ("forge", "neoforge"):
         config_dir = game_dir / "config"
         config_dir.mkdir()
-        (config_dir / "neoforge-client.toml").write_text("showLoadWarnings = false\n")
+        section = "[client]\n" if loader == "forge" else ""
+        (config_dir / f"{loader}-client.toml").write_text(section + "showLoadWarnings = false\n")
     env = os.environ | {
         "DA_CLIENT_WORLD": str(game_dir),
         "ALSOFT_DRIVERS": "null",
@@ -154,11 +180,13 @@ def check_client_sync(send):
     wrapper = ["cmd.exe", "/d", "/c", "gradlew.bat"] if os.name == "nt" else ["sh", "./gradlew"]
     if fzzy_edit:
         wrapper.extend(["-PtestFzzyEdit=client", "--project-cache-dir", str(root / "out/fzzy-edit" / target / "client-cache")])
+    if legacy:
+        wrapper.append("--no-daemon")
     flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
     with log.open("w") as output:
         client = subprocess.Popen(
             [*wrapper, f"-PminecraftTarget={target}", "--init-script", str(test / "isolate.gradle"),
-             f"run{loader.capitalize()}Client", "--console=plain"],
+             f"run{loader.capitalize()}{'1201' if legacy else ''}Client", "--console=plain"],
             cwd=root, env=env, stdout=output, stderr=subprocess.STDOUT, creationflags=flags,
         )
 

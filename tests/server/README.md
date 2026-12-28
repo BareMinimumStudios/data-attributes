@@ -5,6 +5,8 @@ Run the smoke test from the repository root. Pass `--accept-eula` only if you ag
 to the Minecraft EULA for these disposable servers.
 
 ```text
+python tests/server/smoke.py fabric 1.20.1 --accept-eula
+python tests/server/smoke.py forge 1.20.1 --accept-eula
 python tests/server/smoke.py fabric 1.21.1 --accept-eula
 python tests/server/smoke.py neoforge 1.21.1 --accept-eula
 python tests/server/smoke.py fabric 26.3 --accept-eula
@@ -12,6 +14,15 @@ python tests/server/smoke.py neoforge 26.3 --accept-eula
 python tests/server/smoke.py fabric upgrade --accept-eula
 python tests/server/smoke.py neoforge upgrade --accept-eula
 ```
+
+For the packaged 1.20.1 tests, set `JDK17` to the Java 17 installation and `DA_FORGE_SERVER` or
+`DA_FABRIC_SERVER` to an isolated server installation with the built mod and its
+dependencies in `mods`. The harness copies only libraries, mods and, on Fabric,
+`server.jar` and `fabric-server-launch.jar` into a fresh temporary directory.
+Use a standard Forge installer layout with the argument file under `libraries`.
+Leave the server variables unset to exercise the Gradle development launchers
+instead. For 1.20.1 multiplayer tests use a packaged server with a development
+client so the two processes do not compete for Gradle outputs.
 
 Run one case at a time because Gradle launch tasks share project state.
 Each run creates a new temporary world, prints its location, and keeps the world
@@ -23,9 +34,11 @@ pack-version declaration and keeps the original attribute IDs.
 
 ## Client and multiplayer sync
 
-Append `--client-sync` to either version's server command. For example:
+Append `--client-sync` to the server command for any supported version.
 
 ```text
+python tests/server/smoke.py fabric 1.20.1 --accept-eula --client-sync
+python tests/server/smoke.py forge 1.20.1 --accept-eula --client-sync
 python tests/server/smoke.py fabric 26.3 --accept-eula --client-sync
 ```
 
@@ -44,7 +57,7 @@ path without interacting with the game window:
 python tests/server/smoke.py neoforge 26.3 --accept-eula --fzzy-edit
 ```
 
-Run this for each loader and Minecraft version. The fixture grants operator
+This edit fixture supports Fabric and NeoForge on 1.21.1 and 26.3. The fixture grants operator
 permissions to its one loopback client. The client submits the Fzzy Config edit
 packet normally sent when saving an in-game edit. The test checks the returned
 snapshot, the unchanged datapack preview, and the updated base value on an

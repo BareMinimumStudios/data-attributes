@@ -1,9 +1,10 @@
 gradle.projectsEvaluated {
     rootProject.tasks.withType(JavaExec).configureEach {
-        if (name == "runFabricServer" || name == "runNeoforgeServer") {
+        if (name in ["runFabricServer", "runNeoforgeServer", "runFabric1201Server", "runForge1201Server"]) {
             workingDir(System.getenv("DA_TEST_WORLD"))
+            if (name.contains("1201")) args("nogui")
         }
-        if ((name == "runFabricClient" || name == "runNeoforgeClient") && System.getenv("DA_CLIENT_WORLD")) {
+        if ((name in ["runFabricClient", "runNeoforgeClient", "runFabric1201Client", "runForge1201Client"]) && System.getenv("DA_CLIENT_WORLD")) {
             workingDir(System.getenv("DA_CLIENT_WORLD"))
             systemProperty("data_attributes.logConfigSync", "true")
             args("--quickPlayMultiplayer", System.getenv("DA_TEST_ADDRESS"))

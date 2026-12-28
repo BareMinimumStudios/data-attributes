@@ -16,12 +16,12 @@
 </p>
 
 <p align="center">
-  <strong>Minecraft 1.21.1 and 26.3 | Fabric + NeoForge</strong>
+  <strong>1.20.1 · Fabric + Forge &nbsp;|&nbsp; 1.21.1 and 26.3 · Fabric + NeoForge</strong>
 </p>
 
 # Data Attributes
 
-Data Attributes lets pack makers, server admins, and mod developers customize Minecraft's entity attributes through datapacks and server configuration. Both Minecraft 1.21.1 and 26.3 are supported on Fabric and NeoForge.
+Data Attributes lets pack makers, server admins, and mod developers customize Minecraft's entity attributes through datapacks and server configuration. Choose Fabric or Forge for Minecraft 1.20.1 and Fabric or NeoForge for 1.21.1 and 26.3.
 
 Bare Minimum Studios maintains this continuation of the original [Data Attributes](https://modrinth.com/mod/data-attributes) by CleverNucleus.
 
@@ -42,9 +42,10 @@ Accepted in-game changes apply live. Loaded entities pick up configured base cha
 Choose the file for your loader and install its dependencies:
 
 - **Fabric:** Fabric API, Fabric Language Kotlin, and Fzzy Config.
+- **Forge (1.20.1):** Kotlin for Forge 4.13.0 and Fzzy Config.
 - **NeoForge:** Kotlin for Forge (NeoForge) and Fzzy Config.
 
-Use **Java 21** for Minecraft **1.21.1**, or **Java 25** for Minecraft **26.3**. AttributeFix can conflict because it also changes attribute bounds.
+Use **Java 17** for Minecraft **1.20.1**, **Java 21** for Minecraft **1.21.1**, or **Java 25** for Minecraft **26.3**. AttributeFix can conflict because it also changes attribute bounds.
 
 See the [configuration reference](CONFIGURATION.md) for datapack paths, examples, and field definitions.
 
@@ -77,6 +78,9 @@ dependencies {
 Build both loaders from the repository root. Select the Minecraft version with the Gradle property and use the matching JDK.
 
 ```bash
+# Java 21 with a Java 17 toolchain installed
+./gradlew -PminecraftTarget=1.20.1 build
+
 # Java 21
 ./gradlew -PminecraftTarget=1.21.1 build
 
@@ -84,7 +88,20 @@ Build both loaders from the repository root. Select the Minecraft version with t
 ./gradlew -PminecraftTarget=26.3 build
 ```
 
-The JARs go to `build/libs` for 1.21.1 and `out/26.3/libs` for 26.3.
+The JARs go to `out/1.20.1/libs` for 1.20.1, `build/libs` for 1.21.1 and `out/26.3/libs` for 26.3.
+
+## Preparing a release
+
+In GitHub Actions, choose **Prepare or publish** and select a Minecraft version.
+The default **prepare** option builds and tests both loaders, then saves the JARs,
+release notes and checksums as a workflow artifact. For a local preview, run
+`python .github/scripts/prepare_release.py 1.20.1` after building that version.
+
+Choose **github**, **modrinth**, **curseforge** or **all** to publish. The loader
+filter applies to Modrinth and CurseForge. GitHub releases always include both
+JARs for the selected Minecraft version. For a partial retry, select only the
+missing store and loader. Marketplace versions look like `3.2.0+1.20.1-forge`.
+GitHub tags look like `v3.2.0+1.20.1`.
 
 ## Links
 
