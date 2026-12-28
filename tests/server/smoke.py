@@ -1,3 +1,4 @@
+from contextlib import contextmanager, ExitStack
 import shutil
 import json, os, pathlib, re, secrets, socket, struct, subprocess, sys, tempfile, time
 root = pathlib.Path(__file__).resolve().parents[2]
@@ -13,7 +14,7 @@ if (len(sys.argv) not in {4, 5} or (len(sys.argv) == 5 and not client_sync)
 loader, mode = sys.argv[1:3]
 target = "1.21.1" if mode == "upgrade" else mode
 legacy = target == "1.20.1"
-if loader not in ("fabric", "forge" if legacy else "neoforge") or (legacy and fzzy_edit):
+if loader not in ("fabric", "forge" if legacy else "neoforge"):
     raise SystemExit("Unsupported loader or client fixture for this Minecraft version")
 modifier = "46dbfa0e-3218-4273-b247-fa6aa5290d54" if legacy else "smoke:bonus"
 modifier_args = f"{modifier} smoke 4 add" if legacy else f"{modifier} 4 add_value"
@@ -157,9 +158,12 @@ def second(send):
     send('datapack enable "file/priority" last')
     check(send, "da_owned", 22)
     check(send, "da_manual", 61)
-def check_client_sync(send):
-    log = world / "client.log"
-    game_dir = world / "client"
+
+
+@contextmanager
+def connected_client(role):
+    log = world / f"{role}.log"
+    game_dir = world / role
     game_dir.mkdir()
     (game_dir / "options.txt").write_text(
         "onboardAccessibility:false\nskipMultiplayerWarning:true\nrenderDistance:3\nmasterVolume:0.0\n"
@@ -179,7 +183,9 @@ def check_client_sync(send):
         env["JAVA_HOME"] = jdk
     wrapper = ["cmd.exe", "/d", "/c", "gradlew.bat"] if os.name == "nt" else ["sh", "./gradlew"]
     if fzzy_edit:
-        wrapper.extend(["-PtestFzzyEdit=client", "--project-cache-dir", str(root / "out/fzzy-edit" / target / "client-cache")])
+        wrapper.extend([f"-PtestFzzyEdit={role}", "--project-cache-dir", str(root / "out/fzzy-edit" / target / f"{role}-cache")])
+        if legacy:
+            env["DA_TEST_PLAYER"] = "DAEditor" if role == "client" else "DAObserver"
     if legacy:
         wrapper.append("--no-daemon")
     flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
@@ -190,11 +196,10 @@ def check_client_sync(send):
             cwd=root, env=env, stdout=output, stderr=subprocess.STDOUT, creationflags=flags,
         )
 
-        def expect_snapshot(effective, datapack):
-            message = f"Applied Data Attributes sync: {effective} entity entries, {datapack} datapack entries, preview=true"
+        def expect(message):
             for _ in range(180):
                 if message in log.read_text(errors="replace"):
-                    print(message, flush=True)
+                    print(role, message, flush=True)
                     return
                 if client.poll() is not None:
                     break
@@ -202,32 +207,7 @@ def check_client_sync(send):
             raise AssertionError(f"Client did not apply the expected snapshot. See {log}\n{log.read_text(errors='replace')[-2500:]}")
 
         try:
-            expect_snapshot(2, 1)
-            if fzzy_edit:
-                online = send("list").strip().rsplit(": ", 1)[-1]
-                if not re.fullmatch(r"[A-Za-z0-9_]{1,16}", online):
-                    raise AssertionError(f"Expected one local test player, got {online!r}")
-                send(f"op {online}")
-                send('forceload add 0 0')
-                time.sleep(1)
-                send('summon minecraft:cow 0 80 0 {Tags:["fzzy_edit"],NoAI:1b}')
-                check(send, "fzzy_edit", 10)
-                edit = game_dir / "fzzy-edit.tmp"
-                edit.write_text(
-                    f'"data_attributes.config.serverConfig.entities" = {{ '
-                    f'"minecraft:chicken" = {{ data = {{ "{attribute}" = {{ value = 12.0 }} }} }}, '
-                    f'"minecraft:cow" = {{ data = {{ "{attribute}" = {{ value = 23.0 }} }} }} }}\n'
-                )
-                edit.replace(game_dir / "fzzy-edit.toml")
-                expect_snapshot(3, 1)
-                check(send, "fzzy_edit", 23)
-                return
-            jsonfile.write_text(json.dumps({"entries": {
-                "minecraft:pig": {attribute: {"value": 50}},
-                "minecraft:cow": {attribute: {"value": 23}},
-            }}))
-            send("reload")
-            expect_snapshot(3, 2)
+            yield expect
         finally:
             if client.poll() is None:
                 if os.name == "nt":
@@ -235,6 +215,52 @@ def check_client_sync(send):
                 else:
                     client.terminate()
                 client.wait(timeout=10)
+
+
+def snapshot(effective, datapack):
+    return f"Applied Data Attributes sync: {effective} entity entries, {datapack} datapack entries, preview=true"
+
+
+def check_client_sync(send):
+    with ExitStack() as stack:
+        editor = stack.enter_context(connected_client("client"))
+        editor(snapshot(2, 1))
+        if fzzy_edit:
+            game_dir = world / "client"
+            online = send("list").strip().rsplit(": ", 1)[-1]
+            if not re.fullmatch(r"[A-Za-z0-9_]{1,16}", online):
+                raise AssertionError(f"Expected one local test player, got {online!r}")
+            send(f"op {online}")
+            clients = [editor]
+            if legacy:
+                observer = stack.enter_context(connected_client("observer"))
+                observer(snapshot(2, 1))
+                clients.append(observer)
+                for expect in clients:
+                    expect("Fixture cow health=unset, datapack cow=false")
+            send('forceload add 0 0')
+            time.sleep(1)
+            send('summon minecraft:cow 0 80 0 {Tags:["fzzy_edit"],NoAI:1b}')
+            check(send, "fzzy_edit", 10)
+            edit = game_dir / "fzzy-edit.tmp"
+            edit.write_text(
+                f'"data_attributes.config.serverConfig.entities" = {{ '
+                f'"minecraft:chicken" = {{ data = {{ "{attribute}" = {{ value = 12.0 }} }} }}, '
+                f'"minecraft:cow" = {{ data = {{ "{attribute}" = {{ value = 23.0 }} }} }} }}\n'
+            )
+            edit.replace(game_dir / "fzzy-edit.toml")
+            for expect in clients:
+                expect(snapshot(3, 1))
+                if legacy:
+                    expect("Fixture cow health=23.0, datapack cow=false")
+            check(send, "fzzy_edit", 23)
+            return
+        jsonfile.write_text(json.dumps({"entries": {
+            "minecraft:pig": {attribute: {"value": 50}},
+            "minecraft:cow": {attribute: {"value": 23}},
+        }}))
+        send("reload")
+        editor(snapshot(3, 2))
 
 
 if client_sync:

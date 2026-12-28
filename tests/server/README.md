@@ -50,17 +50,23 @@ baseline arrive separately on join and after a server `/reload`.
 
 ## Live Fzzy Config edits
 
-Use `--fzzy-edit` instead of `--client-sync` to test the client-to-server edit
-path without interacting with the game window:
+Use `--fzzy-edit` to send the same update as an in-game config save without
+interacting with the game window.
 
 ```text
+python tests/server/smoke.py fabric 1.20.1 --accept-eula --fzzy-edit
+python tests/server/smoke.py forge 1.20.1 --accept-eula --fzzy-edit
 python tests/server/smoke.py neoforge 26.3 --accept-eula --fzzy-edit
 ```
 
-This edit fixture supports Fabric and NeoForge on 1.21.1 and 26.3. The fixture grants operator
-permissions to its one loopback client. The client submits the Fzzy Config edit
-packet normally sent when saving an in-game edit. The test checks the returned
-snapshot, the unchanged datapack preview, and the updated base value on an
-already-loaded cow. Client and server use separate build outputs to avoid
-Windows locking their shared game JAR. The test mixin is compiled only for
-the fixture client and is absent from normal release JARs.
+On 1.20.1, use the packaged server setup above. The test grants operator
+permissions to the first client, then connects a second client without those
+permissions. Only the first client sends the edit through Fzzy Config. Both
+clients must receive the new snapshot and report a cow health base of 23
+while the datapack baseline still has no cow entry. The test also checks
+that an already loaded cow changes from 10 to 23 without a reload or rejoin.
+
+On 1.21.1 and 26.3, the test uses a single operator client and checks the
+returned snapshot, datapack preview and loaded cow. Separate build outputs
+keep the processes from locking each other's game JARs on Windows. Edit
+mixins are only compiled for the test clients.

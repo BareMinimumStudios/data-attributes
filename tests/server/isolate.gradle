@@ -7,6 +7,7 @@ gradle.projectsEvaluated {
         if ((name in ["runFabricClient", "runNeoforgeClient", "runFabric1201Client", "runForge1201Client"]) && System.getenv("DA_CLIENT_WORLD")) {
             workingDir(System.getenv("DA_CLIENT_WORLD"))
             systemProperty("data_attributes.logConfigSync", "true")
+            if (System.getenv("DA_TEST_PLAYER")) args("--username", System.getenv("DA_TEST_PLAYER"))
             args("--quickPlayMultiplayer", System.getenv("DA_TEST_ADDRESS"))
         }
     }

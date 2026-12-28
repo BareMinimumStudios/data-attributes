@@ -15,7 +15,10 @@ val forgeVersion = "47.4.20"
 val kotlinForForgeVersion = "4.13.0"
 group = "net.bms.data_attributes"
 version = file("build.gradle.kts").readLines().single { it.startsWith("version = ") }.substringAfter('"').substringBefore('"')
-layout.buildDirectory.set(layout.projectDirectory.dir("out/1.20.1"))
+val fixture = providers.gradleProperty("testFzzyEdit").orNull
+require(fixture == null || fixture in setOf("client", "observer"))
+val output = if (fixture == null) "out/1.20.1" else "out/fzzy-edit/1.20.1/$fixture"
+layout.buildDirectory.set(layout.projectDirectory.dir(output))
 repositories {
     cloche.librariesMinecraft()
     mavenCentral()
@@ -57,6 +60,7 @@ cloche {
     common {
         mappings { official() }
         mixins.from("src/1.20.1/main/resources/data_attributes.mixins.json")
+        if (fixture != null) mixins.from("tests/server/client/1.20.1/data_attributes.fzzy-edit.mixins.json")
         sourceSet.resources.exclude("data_attributes.mixins.json")
     }
     fabric("fabric:$minecraftTarget") {
@@ -169,6 +173,7 @@ kotlin {
         }
         project.sourceSets.named(name) {
             java.setSrcDirs(listOf(legacySources, "src/1.20.1/$loader/java"))
+            if (fixture != null) java.srcDir("tests/server/client/1.20.1")
         }
     }
 }
